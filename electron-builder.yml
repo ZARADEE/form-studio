@@ -1,0 +1,32 @@
+appId: local.form.studio
+productName: Form Studio
+electronDist: node_modules/electron/dist
+asar: true
+directories:
+  output: release
+files:
+  - dist/**/*
+  - desktop/**/*
+  - package.json
+  - src/assets/materials/THREE-LICENSE.txt
+  - src/assets/materials/TAILWIND-LICENSE.txt
+  - docs/06-desktop-release.md
+  - docs/07-material-provenance.md
+  - docs/08-component-workshop.md
+  - '!node_modules/**/*'
+win:
+  icon: desktop/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+nsis:
+  artifactName: Form-Studio-Setup-${version}-${arch}.${ext}
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: 形构 FORM
+  deleteAppDataOnUninstall: false
+portable:
+  artifactName: Form-Studio-Portable-${version}-${arch}.${ext}

@@ -1,0 +1,24 @@
+.design-page { position: relative; overflow: hidden; color: #242621; font-family: Inter, 'Segoe UI', 'Microsoft YaHei', sans-serif; line-height: 1.5; text-align: left; isolation: isolate; }
+.design-page *, .design-page *::before, .design-page *::after { box-sizing: border-box; }
+.design-node { min-width: 0; }
+.design-page.is-editing .design-node { cursor: default; }
+.design-page.is-editing .design-node:not(.is-locked):hover { outline: 1px solid #939c76; outline-offset: -1px; }
+.design-page.is-editing .design-node.is-selected { outline: 2px solid #8aa74d; outline-offset: -1px; }
+.design-page[data-capturing] .design-node { outline: none !important; }
+.node-motion { width: 100%; height: 100%; min-height: inherit; }
+.design-node[data-node-type="image"],.design-node[data-node-type="source"],.design-node[data-node-type="shader"] { overflow:hidden; }
+.design-node[data-node-type="button"] .form-button { padding:0; border-radius:inherit; }
+.form-text { min-height:1em; }
+.form-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.form-image { display: block; width: 100%; height: 100%; }
+.form-button { white-space: pre-line; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 100%; padding: 10px 20px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: filter .2s; }
+.form-button:hover { filter: brightness(.84); }
+.is-editing .form-button { pointer-events: none; }
+.form-shader { position: relative; width: 100%; height: 100%; overflow: hidden; background: #172014; }
+.form-shader > div:first-child { width: 100% !important; height: 100% !important; }
+.form-shader canvas { display: block; }
+.shader-caption { pointer-events: none; position: absolute; left: 18px; right: 18px; bottom: 15px; display: flex; justify-content: space-between; color: #d9e8bd; font: 10px 'Segoe UI', sans-serif; letter-spacing: 2px; }
+.shader-error { display: grid; place-items: center; height: 100%; padding: 20px; color: #dadfcf; font-size: 12px; }
+.shader-static { position: relative; width: 100%; height: 100%; background: repeating-radial-gradient(ellipse at 45% 40%, #25331f 0, #72865c 7%, #c0d39d 8%, #263b20 14%); }
+.shader-static span { position: absolute; left: 18px; bottom: 16px; color: #ecf4e2; font-size: 10px; letter-spacing: 2px; }
+

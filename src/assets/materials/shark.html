@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCII Hammerhead Workspace</title>
+  
+  
+  
+  <style>#psLooksTrack{display:grid}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}h1,h2,h3,p{margin:0}</style>
+  <style>
+
+    :root {
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .font-mono-ui {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tactile-btn {
+      transition: transform 0.16s var(--ease-snappy), background-color 0.16s var(--ease-standard), border-color 0.16s var(--ease-standard), color 0.16s var(--ease-standard);
+    }
+    .tactile-btn:active {
+      transform: scale(0.96);
+    }
+    .gliding-track {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: #f4f4f5;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #e4e4e7;
+    }
+    .gliding-pill {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: calc(100% - 6px);
+      border-radius: 7px;
+      background: #09090b;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.14), width 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.14);
+    }
+    .gliding-track.is-dark-track {
+      background: rgba(9, 9, 11, 0.62);
+      border-color: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+    }
+    .gliding-track.is-dark-track .gliding-pill {
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .gliding-item {
+      position: relative;
+      z-index: 1;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.18s var(--ease-standard), transform 0.14s var(--ease-snappy);
+    }
+    .gliding-item:active {
+      transform: scale(0.96);
+    }
+    .odometer-host {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .odometer-sizer {
+      visibility: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+    .odometer-visual {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .odometer-col {
+      position: relative;
+      display: inline-block;
+      height: 1.08em;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+    .odometer-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform;
+      transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .odometer-digit {
+      height: 1.08em;
+      line-height: 1.08em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+
+    html, body {
+      margin: 0; width: 100%; height: 100%; background: #f8f7f4; color: #1a1b1f;
+      overflow: hidden; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .sk-stage {
+      position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #f8f7f4;
+    }
+    #skCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+    }
+    .sk-top {
+      position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 4;
+    }
+    .sk-history {
+      background: rgba(255, 255, 255, 0.72); color: #54565e;
+      border: 1px solid rgba(20, 22, 28, 0.09); border-radius: 999px;
+      padding: 6px 14px; font-size: 12px; font-weight: 500; cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .sk-history:hover { background: #ffffff; color: #14161b; border-color: rgba(20, 22, 28, 0.2); }
+    .sk-center {
+      position: relative; z-index: 3; width: 100%; height: 100%; padding: 0 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    }
+    .sk-title {
+      font-family: "Newsreader", Georgia, serif; font-size: clamp(32px, 4.2vw, 50px);
+      font-weight: 400; letter-spacing: -0.028em; color: #1c1d22; margin: 0; text-align: center;
+    }
+    .sk-box {
+      width: min(560px, 100%); background: rgba(255, 255, 255, 0.84);
+      border: 1px solid rgba(20, 22, 28, 0.12); border-radius: 16px;
+      padding: 14px 16px 12px; backdrop-filter: blur(18px);
+      box-shadow: 0 20px 52px rgba(24, 26, 34, 0.08), 0 1px 2px rgba(24, 26, 34, 0.04);
+      display: flex; flex-direction: column; gap: 12px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .sk-box:focus-within {
+      border-color: rgba(24, 26, 32, 0.34);
+      box-shadow: 0 22px 56px rgba(24, 26, 34, 0.11), 0 1px 2px rgba(24, 26, 34, 0.06);
+    }
+    .sk-input {
+      width: 100%; border: 0; outline: none; background: transparent;
+      color: #16171b; font-size: 14.5px; font-family: inherit;
+    }
+    .sk-input::placeholder { color: #8c8f98; }
+    .sk-toolbar { display: flex; align-items: center; justify-content: space-between; }
+    .sk-attach {
+      width: 28px; height: 28px; border-radius: 8px; border: 0;
+      background: transparent; color: #6c707a; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background-color 140ms ease, color 140ms ease, transform 140ms var(--ease-snappy);
+    }
+    .sk-attach:hover { background: rgba(20, 22, 28, 0.06); color: #1a1b1f; }
+    .sk-attach:active { transform: scale(0.94); }
+    .sk-send {
+      width: 30px; height: 30px; border-radius: 8px; border: 0;
+      background: #1c1d22; color: #f8f7f4; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background-color 140ms ease, transform 140ms var(--ease-snappy);
+    }
+    .sk-send:hover { background: #31343d; }
+    .sk-send:active { transform: scale(0.94); }
+    .sk-reply {
+      font-family: "JetBrains Mono", monospace; font-size: 11.5px; color: #5c5f68;
+      min-height: 18px;
+    }
+    
+      .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+  </style>
+</head>
+<body>
+
+    <main id="app" class="sk-stage">
+      <div id="statusOut" class="sr-only" aria-live="polite">Messages: 0 · History: closed</div>
+      <canvas id="skCanvas" aria-hidden="true"></canvas>
+      <div class="sk-top">
+        <button type="button" id="skHistory" class="sk-history">History</button>
+      </div>
+      <section class="sk-center">
+        <h1 class="sk-title">what's on your mind?</h1>
+        <div role="form" id="skForm" class="sk-box" data-part-target="prompt">
+          <input id="skInput" class="sk-input" type="text" placeholder="Ask anything..." autocomplete="off" />
+          <div class="sk-toolbar">
+            <button type="button" id="skAttach" class="sk-attach" aria-label="Attach context">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button type="button" class="sk-send" aria-label="Send">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="skReply" class="sk-reply" aria-live="polite"></div>
+      </section>
+    </main>
+    
+
+  <script>
+    window.MotionPrimitives = (function () {
+      const reducedQuery = () =>
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function createSpring(initialValue = 0, { stiffness = 320, damping = 26, precision = 0.008 } = {}) {
+        let value = initialValue;
+        let target = initialValue;
+        let velocity = 0;
+        let rafId = 0;
+        let lastTime = 0;
+        const listeners = new Set();
+
+        function notify(settled) {
+          listeners.forEach((fn) => fn(value, settled, velocity));
+        }
+
+        function tick(now) {
+          const dt = Math.min((now - lastTime) / 1000, 0.064);
+          lastTime = now;
+          const force = -stiffness * (value - target) - damping * velocity;
+          velocity += force * dt;
+          value += velocity * dt;
+
+          if (Math.abs(value - target) <= precision && Math.abs(velocity) <= precision) {
+            value = target;
+            velocity = 0;
+            rafId = 0;
+            notify(true);
+            return;
+          }
+          notify(false);
+          rafId = requestAnimationFrame(tick);
+        }
+
+        return {
+          set(nextTarget, { hard = false, velocity: nextVel = null } = {}) {
+            target = nextTarget;
+            if (typeof nextVel === "number") velocity = nextVel;
+            if (hard || reducedQuery()) {
+              value = nextTarget;
+              velocity = 0;
+              if (rafId) cancelAnimationFrame(rafId);
+              rafId = 0;
+              notify(true);
+              return;
+            }
+            if (!rafId) {
+              lastTime = performance.now();
+              rafId = requestAnimationFrame(tick);
+            }
+          },
+          impulse(deltaV) {
+            velocity += deltaV;
+            if (!rafId && !reducedQuery()) {
+              lastTime = performance.now();
+              rafId = requestAnimationFrame(tick);
+            }
+          },
+          subscribe(fn) {
+            listeners.add(fn);
+            fn(value, rafId === 0, velocity);
+            return () => listeners.delete(fn);
+          },
+          getValue: () => value,
+          getTarget: () => target,
+          getVelocity: () => velocity,
+          stop() {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        };
+      }
+
+      function swapText(labelEl, nextText, { containerEl = null, duration = 180 } = {}) {
+        if (!labelEl) return;
+        let textTarget = labelEl;
+        if (labelEl === containerEl || labelEl.tagName === "BUTTON") {
+          let inner = labelEl.querySelector(":scope > [data-swap-inner]");
+          if (!inner) {
+            inner = document.createElement("span");
+            inner.setAttribute("data-swap-inner", "");
+            inner.style.display = "inline-block";
+            inner.textContent = labelEl.textContent;
+            labelEl.textContent = "";
+            labelEl.appendChild(inner);
+          }
+          textTarget = inner;
+        }
+
+        if (textTarget.textContent === nextText) return;
+        if (reducedQuery() || !textTarget.animate) {
+          textTarget.textContent = nextText;
+          return;
+        }
+
+        textTarget.getAnimations().forEach((a) => a.cancel());
+
+        const outDuration = Math.round(duration * 0.36);
+        const inDuration = Math.round(duration * 0.64);
+
+        const outAnim = textTarget.animate(
+          [
+            { opacity: 1, filter: "blur(0px)", transform: "translateY(0px) scale(1)" },
+            { opacity: 0, filter: "blur(3px)", transform: "translateY(-3px) scale(0.97)" }
+          ],
+          { duration: outDuration, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+        );
+
+        outAnim.onfinish = () => {
+          textTarget.textContent = nextText;
+          outAnim.cancel();
+          const inAnim = textTarget.animate(
+            [
+              { opacity: 0, filter: "blur(3px)", transform: "translateY(3px) scale(0.97)" },
+              { opacity: 1, filter: "blur(0px)", transform: "translateY(0px) scale(1)" }
+            ],
+            { duration: inDuration, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+          );
+          inAnim.onfinish = () => inAnim.cancel();
+        };
+      }
+
+      function attachGlidingPill(trackEl, itemSelector, { activeAttr = "aria-pressed", activeClass = "is-active", onSelect = null } = {}) {
+        const items = Array.from(trackEl.querySelectorAll(itemSelector));
+        if (!items.length) return null;
+
+        let pill = trackEl.querySelector(".gliding-pill");
+        if (!pill) {
+          pill = document.createElement("span");
+          pill.className = "gliding-pill";
+          pill.setAttribute("aria-hidden", "true");
+          trackEl.prepend(pill);
+        }
+
+        let currentIdx = Math.max(0, items.findIndex((el) => el.getAttribute(activeAttr) === "true"));
+
+        function positionPill(idx, instant) {
+          const btn = items[idx];
+          if (!btn) return;
+          if (instant) {
+            const prev = pill.style.transition;
+            pill.style.transition = "none";
+            pill.style.width = btn.offsetWidth + "px";
+            pill.style.transform = "translate3d(" + btn.offsetLeft + "px, 0, 0)";
+            void pill.offsetWidth;
+            pill.style.transition = prev;
+          } else {
+            pill.style.width = btn.offsetWidth + "px";
+            pill.style.transform = "translate3d(" + btn.offsetLeft + "px, 0, 0)";
+          }
+        }
+
+        function choose(idx, needFocus = false, instant = false) {
+          currentIdx = idx;
+          items.forEach((btn, i) => {
+            const on = i === idx;
+            btn.setAttribute(activeAttr, String(on));
+            btn.tabIndex = on ? 0 : -1;
+            btn.classList.toggle(activeClass, on);
+          });
+          positionPill(idx, instant);
+          if (needFocus) items[idx].focus({ preventScroll: true });
+          if (typeof onSelect === "function") onSelect(items[idx], idx);
+        }
+
+        items.forEach((btn, idx) => {
+          btn.addEventListener("click", () => choose(idx, false, false));
+        });
+
+        trackEl.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            choose((currentIdx + 1) % items.length, true, false);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            choose((currentIdx - 1 + items.length) % items.length, true, false);
+          }
+        });
+
+        if (window.ResizeObserver) {
+          new ResizeObserver(() => positionPill(currentIdx, true)).observe(trackEl);
+        }
+        requestAnimationFrame(() => choose(currentIdx, false, true));
+
+        return { choose, positionPill };
+      }
+
+      function createOdometer(hostEl, initialNumber, { prefix = "US$", staggerMs = 35 } = {}) {
+        const strInit = String(initialNumber);
+        const maxLen = Math.max(strInit.length, Number(hostEl.dataset.maxDigits || strInit.length));
+        const sizerText = prefix + "8".repeat(maxLen);
+
+        hostEl.classList.add("odometer-host");
+        hostEl.setAttribute("aria-label", prefix + strInit);
+        hostEl.innerHTML =
+          '<span class="odometer-sizer" aria-hidden="true">' + sizerText + '</span>' +
+          '<span class="odometer-visual" aria-hidden="true"></span>';
+
+        const visual = hostEl.querySelector(".odometer-visual");
+        const prefixEl = document.createElement("span");
+        prefixEl.textContent = prefix;
+        visual.appendChild(prefixEl);
+
+        const strips = [];
+        for (let c = 0; c < maxLen; c++) {
+          const col = document.createElement("span");
+          col.className = "odometer-col";
+          const strip = document.createElement("span");
+          strip.className = "odometer-strip";
+          for (let d = 0; d <= 9; d++) {
+            const cell = document.createElement("span");
+            cell.className = "odometer-digit";
+            cell.textContent = String(d);
+            strip.appendChild(cell);
+          }
+          col.appendChild(strip);
+          visual.appendChild(col);
+          strips.push({ col, strip });
+        }
+
+        function setValue(num, instant = false) {
+          const s = String(num).padStart(maxLen, " ");
+          hostEl.setAttribute("aria-label", prefix + String(num));
+          hostEl.dataset.currentValue = String(num);
+          strips.forEach(({ col, strip }, i) => {
+            const ch = s[i];
+            if (ch === " ") {
+              col.style.display = "none";
+              return;
+            }
+            col.style.display = "inline-block";
+            if (instant || reducedQuery()) {
+              const prev = strip.style.transition;
+              strip.style.transition = "none";
+              strip.style.transform = "translate3d(0, -" + parseInt(ch, 10) * 10 + "%, 0)";
+              void strip.offsetHeight;
+              strip.style.transition = prev;
+            } else {
+              strip.style.transitionDelay = i * staggerMs + "ms";
+              strip.style.transform = "translate3d(0, -" + parseInt(ch, 10) * 10 + "%, 0)";
+            }
+          });
+        }
+
+        setValue(initialNumber, true);
+        return { setValue };
+      }
+
+      function flipChildren(containerEl, mutateDom, { selector = ":scope > *", duration = 280 } = {}) {
+        if (!containerEl) {
+          mutateDom();
+          return;
+        }
+        if (reducedQuery() || !Element.prototype.animate) {
+          mutateDom();
+          return;
+        }
+        const firstRects = new Map();
+        containerEl.querySelectorAll(selector).forEach((el) => {
+          firstRects.set(el, el.getBoundingClientRect());
+        });
+        mutateDom();
+        containerEl.querySelectorAll(selector).forEach((el) => {
+          const first = firstRects.get(el);
+          const last = el.getBoundingClientRect();
+          if (!first) {
+            el.animate(
+              [
+                { opacity: 0, transform: "scale(0.88)" },
+                { opacity: 1, transform: "scale(1)" }
+              ],
+              { duration: Math.round(duration * 0.85), easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+            return;
+          }
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            el.animate(
+              [
+                { transform: "translate3d(" + dx + "px, " + dy + "px, 0)" },
+                { transform: "translate3d(0, 0, 0)" }
+              ],
+              { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+          }
+        });
+      }
+
+      return { createSpring, swapText, attachGlidingPill, createOdometer, flipChildren };
+    })();
+  </script>
+
+  <script>
+
+    const statusOut = document.getElementById('statusOut');
+    const input = document.getElementById('skInput');
+    const reply = document.getElementById('skReply');
+    let msgs = 0, hist = false;
+    function sync() { statusOut.textContent = `Messages: ${msgs} · History: ${hist ? 'open' : 'closed'}`; }
+    // Dispatch only the local demo event. Keep network and form navigation disabled.
+    const demo = document.getElementById('skForm');
+    const action = demo.querySelector('.sk-send');
+    action.addEventListener('click', () => demo.dispatchEvent(new Event('submit', {cancelable:true})));
+    demo.querySelector('input').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); action.click(); }
+    });
+    document.getElementById('skForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = input.value.trim();
+      if (!v) return;
+      msgs++;
+      reply.textContent = `Captured: "${v}"`;
+      input.value = '';
+      sync();
+    });
+    document.getElementById('skHistory').addEventListener('click', () => {
+      hist = !hist;
+      reply.textContent = hist ? `Session log (${msgs} prompt${msgs === 1 ? '' : 's'})` : '';
+      sync();
+    });
+    const SAMPLES = ['Summarize ocean acoustics paper', 'Draft launch changelog', 'Compare shader dithering passes'];
+    let sampleIdx = 0;
+    document.getElementById('skAttach').addEventListener('click', () => {
+      input.value = SAMPLES[sampleIdx % SAMPLES.length];
+      sampleIdx++;
+      input.focus();
+    });
+
+    const canvas = document.getElementById('skCanvas');
+    const ctx = canvas.getContext('2d');
+    const off = document.createElement('canvas');
+    const octx = off.getContext('2d', { willReadFrequently: true });
+    const CELL = 8;
+    let vw = 0, vh = 0, cols = 0, rows = 0;
+
+    function resize() {
+      vw = window.innerWidth; vh = window.innerHeight;
+      canvas.width = vw; canvas.height = vh;
+      cols = Math.ceil(vw / CELL);
+      rows = Math.ceil(vh / CELL);
+      off.width = cols; off.height = rows;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const SHARKS = [
+      { cx: 0.76, cy: 0.25, rx: 0.14, ry: 0.15, len: 30, spd: 0.34, ph: 0.2, tint: [54, 62, 76] },
+      { cx: 0.56, cy: 0.74, rx: 0.21, ry: 0.12, len: 22, spd: 0.42, ph: 2.1, tint: [74, 76, 70] },
+      { cx: 0.22, cy: 0.69, rx: 0.15, ry: 0.11, len: 23, spd: 0.38, ph: 3.7, tint: [60, 58, 54] },
+      { cx: 0.19, cy: 0.27, rx: 0.11, ry: 0.13, len: 16, spd: 0.50, ph: 5.0, tint: [68, 66, 60] }
+    ];
+
+    function drawSharkSilhouette(g, s, t) {
+      const x = (s.cx + Math.sin(t * s.spd + s.ph) * s.rx) * cols;
+      const y = (s.cy + Math.sin(t * s.spd * 2 + s.ph) * s.ry * 0.65) * rows;
+      const dx = Math.cos(t * s.spd + s.ph) * s.rx * cols * s.spd;
+      const dy = Math.cos(t * s.spd * 2 + s.ph) * s.ry * 0.65 * 2 * rows * s.spd;
+      const ang = Math.atan2(dy, dx);
+      const sway = Math.sin(t * 4.2 + s.ph) * 0.22;
+
+      g.save();
+      g.translate(x, y);
+      g.rotate(ang);
+      const L = s.len;
+      g.fillStyle = `rgb(${s.tint[0]},${s.tint[1]},${s.tint[2]})`;
+
+      // Sculpted hammerhead body segments
+      const segs = 14;
+      for (let i = 0; i < segs; i++) {
+        const f = i / (segs - 1);
+        const sx = (0.38 - f) * L;
+        const sy = Math.sin(f * Math.PI * 1.4 - t * 4.2 + s.ph) * (f * f * L * 0.16);
+        const w = f < 0.25 ? L * (0.105 + f * 0.15) : L * (0.142 * (1 - f * 0.76));
+        g.beginPath();
+        g.arc(sx, sy, Math.max(0.85, w), 0, Math.PI * 2);
+        g.fill();
+      }
+      // Iconic hammerhead cephalofoil
+      g.beginPath();
+      g.ellipse(L * 0.39, 0, L * 0.055, L * 0.24, 0, 0, Math.PI * 2);
+      g.fill();
+      // Swept pectoral fins
+      g.beginPath();
+      g.moveTo(L * 0.16, -L * 0.08);
+      g.lineTo(-L * 0.02, -L * 0.34);
+      g.lineTo(-L * 0.08, -L * 0.08);
+      g.fill();
+      g.beginPath();
+      g.moveTo(L * 0.16, L * 0.08);
+      g.lineTo(-L * 0.02, L * 0.34);
+      g.lineTo(-L * 0.08, L * 0.08);
+      g.fill();
+      // Crescent caudal tail fin
+      const tx = -L * 0.62;
+      const ty = Math.sin(Math.PI * 1.4 - t * 4.2 + s.ph) * (L * 0.16);
+      g.beginPath();
+      g.moveTo(tx + L * 0.08, ty);
+      g.lineTo(tx - L * 0.18, ty - L * 0.21 + sway * L * 0.2);
+      g.lineTo(tx - L * 0.06, ty);
+      g.lineTo(tx - L * 0.20, ty + L * 0.20 + sway * L * 0.2);
+      g.closePath();
+      g.fill();
+
+      g.restore();
+    }
+
+    const GLYPHS = ' .:-=+*#%@';
+    let last = performance.now(), t = 0;
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now; t += dt;
+
+      octx.fillStyle = '#f8f7f4';
+      octx.fillRect(0, 0, cols, rows);
+      SHARKS.forEach((s) => drawSharkSilhouette(octx, s, t));
+      const px = octx.getImageData(0, 0, cols, rows).data;
+
+      ctx.fillStyle = '#f8f7f4';
+      ctx.fillRect(0, 0, vw, vh);
+      // Faint editorial paper grid dots
+      ctx.fillStyle = 'rgba(28, 30, 36, 0.06)';
+      for (let r = 0; r < rows; r += 2) {
+        for (let c = 0; c < cols; c += 2) {
+          ctx.fillRect(c * CELL + 3, r * CELL + 3, 1, 1);
+        }
+      }
+
+      ctx.font = '600 8px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = (r * cols + c) * 4;
+          const dr = 248 - px[i], dg = 247 - px[i+1], db = 244 - px[i+2];
+          const ink = Math.max(0, Math.min(1, (dr + dg + db) / 350));
+          if (ink < 0.05) continue;
+          const x = c * CELL, y = r * CELL;
+          const ditherBlock = ((c + r) % 2 === 0 ? ink : ink * 0.8);
+          ctx.fillStyle = `rgba(${px[i]},${px[i+1]},${px[i+2]},${(0.18 + ditherBlock * 0.44).toFixed(3)})`;
+          ctx.fillRect(x + 0.5, y + 0.5, CELL - 1, CELL - 1);
+          const gi = Math.min(GLYPHS.length - 1, Math.floor(ink * (GLYPHS.length - 1)));
+          ctx.fillStyle = `rgba(${Math.max(18, px[i]-36)},${Math.max(18, px[i+1]-36)},${Math.max(18, px[i+2]-36)},${(0.62 + ink * 0.36).toFixed(3)})`;
+          ctx.fillText(GLYPHS[gi], x + CELL * 0.5, y + CELL * 0.5);
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    
+  </script>
+  <!-- OwnAI Part Inspector Bridge -->
+  <script>
+    (function () {
+      let activeTargetEl = null;
+      const PART_LABEL_MAP = {"prompt": "Prompt Input"};
+      function safeScrollIntoView(targetEl) {
+        if (!targetEl) return;
+        const rect = targetEl.getBoundingClientRect();
+        const winH = window.innerHeight;
+        if (rect.top < 20 || rect.bottom > winH - 20) {
+          const curY = window.pageYOffset || document.documentElement.scrollTop;
+          window.scrollTo({ top: Math.max(0, curY + rect.top - Math.max(20, (winH - rect.height) / 2)), left: 0, behavior: "smooth" });
+        } else if (window.scrollX !== 0 || document.documentElement.scrollLeft !== 0) {
+          window.scrollTo({ left: 0, behavior: "instant" });
+        }
+      }
+      function updateInspectorOverlay(targetEl, labelText) {
+        let overlay = document.getElementById("__partInspectorOverlay__");
+        if (!targetEl) { if (overlay) overlay.style.display = "none"; return; }
+        if (!overlay) {
+          overlay = document.createElement("div");
+          overlay.id = "__partInspectorOverlay__";
+          overlay.style.cssText = "position:fixed;pointer-events:none;z-index:999999;transition:top 0.18s cubic-bezier(0.16,1,0.3,1),left 0.18s cubic-bezier(0.16,1,0.3,1),width 0.18s cubic-bezier(0.16,1,0.3,1),height 0.18s cubic-bezier(0.16,1,0.3,1);box-sizing:border-box;display:none;";
+          overlay.innerHTML =
+            '<div style="width:100%;height:100%;border:2.5px solid #0A0A0A;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,0.85),0 0 20px rgba(0,0,0,0.22);box-sizing:border-box;position:relative;">' +
+              '<div id="__partInspectorBadge__" style="position:absolute;top:4px;left:6px;background:#0A0A0A;color:#ffffff;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;font-weight:600;padding:2.5px 9px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.18);white-space:nowrap;letter-spacing:0.02em;display:flex;align-items:center;gap:5px;">' +
+                '<span id="__partInspectorBadgeText__">PART</span>' +
+              '</div>' +
+            '</div>';
+          document.body.appendChild(overlay);
+        }
+        const rect = targetEl.getBoundingClientRect();
+        const pad = 3, top = Math.max(pad, rect.top), left = Math.max(pad, rect.left);
+        const right = Math.min(window.innerWidth - pad, rect.right), bottom = Math.min(window.innerHeight - pad, rect.bottom);
+        overlay.style.top = top + "px"; overlay.style.left = left + "px";
+        overlay.style.width = Math.max(0, right - left) + "px"; overlay.style.height = Math.max(0, bottom - top) + "px";
+        overlay.style.display = "block";
+        if (labelText) { const bt = document.getElementById("__partInspectorBadgeText__"); if (bt) bt.textContent = labelText; }
+        const badge = document.getElementById("__partInspectorBadge__");
+        if (badge) { if (rect.top > 32) { badge.style.top = "-26px"; badge.style.left = "2px"; } else { badge.style.top = "4px"; badge.style.left = "6px"; } }
+      }
+      function clearActiveHighlights() {
+        activeTargetEl = null; updateInspectorOverlay(null);
+        document.querySelectorAll(".part-highlight-active").forEach(el => el.classList.remove("part-highlight-active"));
+      }
+      window.addEventListener("message", function (event) {
+        if (!event.data) return;
+        const data = event.data;
+        if (data.type === "CLEAR_HIGHLIGHTS" || data.type === "CLEAR_HIGHLIGHT" || data.type === "CLEAR_PART_HIGHLIGHT") clearActiveHighlights();
+        else if (data.type === "HIGHLIGHT_PART") {
+          clearActiveHighlights();
+          const targetId = (data.targetId || "").replace(/^#/, "");
+          const partId = data.partId || "";
+          const label = data.label || PART_LABEL_MAP[targetId] || PART_LABEL_MAP[partId] || partId || "PART";
+          let targetEl = targetId ? (document.getElementById(targetId) || document.querySelector('[data-part-target="' + targetId + '"]')) : null;
+          if (!targetEl && partId) targetEl = document.querySelector('[data-part-target="' + partId + '"]') || document.getElementById(partId);
+          if (targetEl) { activeTargetEl = targetEl; targetEl.classList.add("part-highlight-active"); updateInspectorOverlay(targetEl, label); safeScrollIntoView(targetEl); }
+        }
+      });
+      window.addEventListener("resize", () => { if (activeTargetEl) updateInspectorOverlay(activeTargetEl); }, { passive: true });
+      window.addEventListener("scroll", () => {
+        if (window.scrollX !== 0 || document.documentElement.scrollLeft !== 0) window.scrollTo({ left: 0, top: window.scrollY });
+        if (activeTargetEl) updateInspectorOverlay(activeTargetEl);
+      }, { passive: false });
+    })();
+  </script>
+</body>
+</html>

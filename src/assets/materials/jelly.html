@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCII Jellyfish Workspace</title>
+  
+  
+  
+  <style>#psLooksTrack{display:grid}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}h1,h2,h3,p{margin:0}</style>
+  <style>
+
+    :root {
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+      --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .font-mono-ui {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tactile-btn {
+      transition: transform 0.16s var(--ease-snappy), background-color 0.16s var(--ease-standard), border-color 0.16s var(--ease-standard), color 0.16s var(--ease-standard);
+    }
+    .tactile-btn:active {
+      transform: scale(0.96);
+    }
+    .gliding-track {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: #f4f4f5;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #e4e4e7;
+    }
+    .gliding-pill {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      height: calc(100% - 6px);
+      border-radius: 7px;
+      background: #09090b;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+      pointer-events: none;
+      z-index: 0;
+      transition: transform 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.14), width 0.42s cubic-bezier(0.18, 0.89, 0.32, 1.14);
+    }
+    .gliding-track.is-dark-track {
+      background: rgba(9, 9, 11, 0.62);
+      border-color: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+    }
+    .gliding-track.is-dark-track .gliding-pill {
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .gliding-item {
+      position: relative;
+      z-index: 1;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.18s var(--ease-standard), transform 0.14s var(--ease-snappy);
+    }
+    .gliding-item:active {
+      transform: scale(0.96);
+    }
+    .odometer-host {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .odometer-sizer {
+      visibility: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+    .odometer-visual {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .odometer-col {
+      position: relative;
+      display: inline-block;
+      height: 1.08em;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    }
+    .odometer-strip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform;
+      transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .odometer-digit {
+      height: 1.08em;
+      line-height: 1.08em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+
+    html, body {
+      margin: 0; width: 100%; height: 100%; background: #05080d; color: #f1f5f9;
+      overflow: hidden; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .jf-stage {
+      position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #05080d;
+    }
+    #jfCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+    }
+    .jf-rail {
+      position: absolute; top: 0; left: 0; bottom: 0; width: 52px; z-index: 4;
+      background: rgba(7, 11, 18, 0.56); border-right: 1px solid rgba(148, 163, 184, 0.08);
+      display: flex; flex-direction: column; align-items: center; padding: 16px 0; gap: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .jf-rail-btn {
+      width: 30px; height: 30px; border-radius: 7px; border: 0; background: transparent;
+      color: rgba(203, 213, 225, 0.5); display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: color 140ms ease, background-color 140ms ease;
+    }
+    .jf-rail-btn:hover, .jf-rail-btn.is-active {
+      color: #f1f5f9; background: rgba(255, 255, 255, 0.07);
+    }
+    .jf-top-right {
+      position: absolute; top: 18px; right: 24px; z-index: 4;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .jf-history-btn {
+      background: rgba(15, 23, 34, 0.65); color: rgba(226, 232, 240, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; cursor: pointer;
+      backdrop-filter: blur(8px); transition: background-color 140ms ease, color 140ms ease;
+    }
+    .jf-history-btn:hover { background: rgba(30, 41, 59, 0.8); color: #fff; }
+    .jf-center {
+      position: relative; z-index: 3; width: 100%; height: 100%;
+      padding: 0 24px 0 72px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 18px;
+    }
+    @media (max-width: 640px) {
+      .jf-rail { display: none; }
+      .jf-center { padding: 0 18px; }
+    }
+    .jf-headline {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(32px, 4.2vw, 48px); font-weight: 400; letter-spacing: -0.025em;
+      color: #f1f5f9; margin: 0 0 10px; text-align: center; line-height: 1.08;
+      transition: opacity 260ms ease, transform 260ms var(--ease-snappy);
+    }
+    .jf-headline span { color: #8ed4cc; font-style: italic; }
+    .jf-prompt-box {
+      width: min(610px, 100%); background: rgba(8, 14, 23, 0.82);
+      border: 1px solid rgba(128, 198, 194, 0.2); border-radius: 14px;
+      padding: 15px 16px 12px; backdrop-filter: blur(16px);
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.35);
+      transition: border-color 160ms ease;
+    }
+    .jf-prompt-box:focus-within { border-color: rgba(142, 212, 204, 0.48); }
+    .jf-input {
+      width: 100%; border: 0; outline: none; background: transparent; color: #f8fafc;
+      font-size: 14px; font-family: inherit;
+    }
+    .jf-input::placeholder { color: rgba(164, 184, 198, 0.52); }
+    .jf-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .jf-tool-left { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #90a8b8; }
+    .jf-send {
+      width: 30px; height: 30px; border-radius: 8px; border: 1px solid rgba(142, 212, 204, 0.32);
+      background: rgba(108, 198, 188, 0.14); color: #d8f3ef; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-snappy);
+    }
+    .jf-send:hover { background: rgba(108, 198, 188, 0.26); border-color: rgba(142, 212, 204, 0.55); }
+    .jf-send:active { transform: scale(0.95); }
+    .jf-commands {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 2px;
+    }
+    .jf-cmd {
+      background: rgba(8, 14, 23, 0.72); color: rgba(203, 224, 226, 0.8);
+      border: 1px solid rgba(128, 198, 194, 0.18); border-radius: 8px;
+      padding: 6px 12px; font-size: 11.5px; font-family: "JetBrains Mono", monospace;
+      cursor: pointer; backdrop-filter: blur(10px);
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+    .jf-cmd:hover {
+      border-color: rgba(142, 212, 204, 0.48); color: #ffffff;
+      background: rgba(18, 34, 42, 0.82);
+    }
+    .jf-reply {
+      font-size: 12px; font-family: "JetBrains Mono", monospace; color: #7ac7be;
+      min-height: 18px; text-align: center;
+    }
+    
+      .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+  </style>
+</head>
+<body>
+
+    <main id="app" class="jf-stage">
+      <div id="statusOut" class="sr-only" aria-live="polite">Prompt: what are we exploring tonight? · Submissions: 0</div>
+      <canvas id="jfCanvas" aria-hidden="true"></canvas>
+
+      <nav class="jf-rail" aria-label="Workspace navigation">
+        <button type="button" class="jf-rail-btn is-active" aria-label="New thread">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" class="jf-rail-btn" aria-label="Search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <button type="button" class="jf-rail-btn" aria-label="Library">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+        </button>
+      </nav>
+
+      <div class="jf-top-right">
+        <button type="button" id="jfHistoryBtn" class="jf-history-btn">History</button>
+      </div>
+
+      <section class="jf-center">
+        <h1 id="jfHeadline" class="jf-headline">what are we exploring <span>tonight?</span></h1>
+        <div role="form" id="jfForm" class="jf-prompt-box" data-part-target="prompt">
+          <input id="jfInput" class="jf-input" type="text" placeholder="Ask kurage anything..." autocomplete="off" />
+          <div class="jf-toolbar">
+            <div class="jf-tool-left">
+              <span>+</span>
+              <span class="px-2 py-0.5 rounded bg-white/5 text-slate-300 text-[11px]">Auto</span>
+            </div>
+            <button type="button" class="jf-send" aria-label="Send">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="jfCommands" class="jf-commands">
+          <button type="button" class="jf-cmd" data-cmd="/explore ideas">/explore ideas</button>
+          <button type="button" class="jf-cmd" data-cmd="/refine my writing">/refine my writing</button>
+          <button type="button" class="jf-cmd" data-cmd="/plan a project">/plan a project</button>
+          <button type="button" class="jf-cmd" data-cmd="/research a topic">/research a topic</button>
+        </div>
+        <div id="jfReply" class="jf-reply" aria-live="polite"></div>
+      </section>
+    </main>
+    
+
+  <script>
+    window.MotionPrimitives = (function () {
+      const reducedQuery = () =>
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function createSpring(initialValue = 0, { stiffness = 320, damping = 26, precision = 0.008 } = {}) {
+        let value = initialValue;
+        let target = initialValue;
+        let velocity = 0;
+        let rafId = 0;
+        let lastTime = 0;
+        const listeners = new Set();
+
+        function notify(settled) {
+          listeners.forEach((fn) => fn(value, settled, velocity));
+        }
+
+        function tick(now) {
+          const dt = Math.min((now - lastTime) / 1000, 0.064);
+          lastTime = now;
+          const force = -stiffness * (value - target) - damping * velocity;
+          velocity += force * dt;
+          value += velocity * dt;
+
+          if (Math.abs(value - target) <= precision && Math.abs(velocity) <= precision) {
+            value = target;
+            velocity = 0;
+            rafId = 0;
+            notify(true);
+            return;
+          }
+          notify(false);
+          rafId = requestAnimationFrame(tick);
+        }
+
+        return {
+          set(nextTarget, { hard = false, velocity: nextVel = null } = {}) {
+            target = nextTarget;
+            if (typeof nextVel === "number") velocity = nextVel;
+            if (hard || reducedQuery()) {
+              value = nextTarget;
+              velocity = 0;
+              if (rafId) cancelAnimationFrame(rafId);
+              rafId = 0;
+              notify(true);
+              return;
+            }
+            if (!rafId) {
+              lastTime = performance.now();
+              rafId = requestAnimationFrame(tick);
+            }
+          },
+          impulse(deltaV) {
+            velocity += deltaV;
+            if (!rafId && !reducedQuery()) {
+              lastTime = performance.now();
+              rafId = requestAnimationFrame(tick);
+            }
+          },
+          subscribe(fn) {
+            listeners.add(fn);
+            fn(value, rafId === 0, velocity);
+            return () => listeners.delete(fn);
+          },
+          getValue: () => value,
+          getTarget: () => target,
+          getVelocity: () => velocity,
+          stop() {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        };
+      }
+
+      function swapText(labelEl, nextText, { containerEl = null, duration = 180 } = {}) {
+        if (!labelEl) return;
+        let textTarget = labelEl;
+        if (labelEl === containerEl || labelEl.tagName === "BUTTON") {
+          let inner = labelEl.querySelector(":scope > [data-swap-inner]");
+          if (!inner) {
+            inner = document.createElement("span");
+            inner.setAttribute("data-swap-inner", "");
+            inner.style.display = "inline-block";
+            inner.textContent = labelEl.textContent;
+            labelEl.textContent = "";
+            labelEl.appendChild(inner);
+          }
+          textTarget = inner;
+        }
+
+        if (textTarget.textContent === nextText) return;
+        if (reducedQuery() || !textTarget.animate) {
+          textTarget.textContent = nextText;
+          return;
+        }
+
+        textTarget.getAnimations().forEach((a) => a.cancel());
+
+        const outDuration = Math.round(duration * 0.36);
+        const inDuration = Math.round(duration * 0.64);
+
+        const outAnim = textTarget.animate(
+          [
+            { opacity: 1, filter: "blur(0px)", transform: "translateY(0px) scale(1)" },
+            { opacity: 0, filter: "blur(3px)", transform: "translateY(-3px) scale(0.97)" }
+          ],
+          { duration: outDuration, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }
+        );
+
+        outAnim.onfinish = () => {
+          textTarget.textContent = nextText;
+          outAnim.cancel();
+          const inAnim = textTarget.animate(
+            [
+              { opacity: 0, filter: "blur(3px)", transform: "translateY(3px) scale(0.97)" },
+              { opacity: 1, filter: "blur(0px)", transform: "translateY(0px) scale(1)" }
+            ],
+            { duration: inDuration, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" }
+          );
+          inAnim.onfinish = () => inAnim.cancel();
+        };
+      }
+
+      function attachGlidingPill(trackEl, itemSelector, { activeAttr = "aria-pressed", activeClass = "is-active", onSelect = null } = {}) {
+        const items = Array.from(trackEl.querySelectorAll(itemSelector));
+        if (!items.length) return null;
+
+        let pill = trackEl.querySelector(".gliding-pill");
+        if (!pill) {
+          pill = document.createElement("span");
+          pill.className = "gliding-pill";
+          pill.setAttribute("aria-hidden", "true");
+          trackEl.prepend(pill);
+        }
+
+        let currentIdx = Math.max(0, items.findIndex((el) => el.getAttribute(activeAttr) === "true"));
+
+        function positionPill(idx, instant) {
+          const btn = items[idx];
+          if (!btn) return;
+          if (instant) {
+            const prev = pill.style.transition;
+            pill.style.transition = "none";
+            pill.style.width = btn.offsetWidth + "px";
+            pill.style.transform = "translate3d(" + btn.offsetLeft + "px, 0, 0)";
+            void pill.offsetWidth;
+            pill.style.transition = prev;
+          } else {
+            pill.style.width = btn.offsetWidth + "px";
+            pill.style.transform = "translate3d(" + btn.offsetLeft + "px, 0, 0)";
+          }
+        }
+
+        function choose(idx, needFocus = false, instant = false) {
+          currentIdx = idx;
+          items.forEach((btn, i) => {
+            const on = i === idx;
+            btn.setAttribute(activeAttr, String(on));
+            btn.tabIndex = on ? 0 : -1;
+            btn.classList.toggle(activeClass, on);
+          });
+          positionPill(idx, instant);
+          if (needFocus) items[idx].focus({ preventScroll: true });
+          if (typeof onSelect === "function") onSelect(items[idx], idx);
+        }
+
+        items.forEach((btn, idx) => {
+          btn.addEventListener("click", () => choose(idx, false, false));
+        });
+
+        trackEl.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            choose((currentIdx + 1) % items.length, true, false);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            choose((currentIdx - 1 + items.length) % items.length, true, false);
+          }
+        });
+
+        if (window.ResizeObserver) {
+          new ResizeObserver(() => positionPill(currentIdx, true)).observe(trackEl);
+        }
+        requestAnimationFrame(() => choose(currentIdx, false, true));
+
+        return { choose, positionPill };
+      }
+
+      function createOdometer(hostEl, initialNumber, { prefix = "US$", staggerMs = 35 } = {}) {
+        const strInit = String(initialNumber);
+        const maxLen = Math.max(strInit.length, Number(hostEl.dataset.maxDigits || strInit.length));
+        const sizerText = prefix + "8".repeat(maxLen);
+
+        hostEl.classList.add("odometer-host");
+        hostEl.setAttribute("aria-label", prefix + strInit);
+        hostEl.innerHTML =
+          '<span class="odometer-sizer" aria-hidden="true">' + sizerText + '</span>' +
+          '<span class="odometer-visual" aria-hidden="true"></span>';
+
+        const visual = hostEl.querySelector(".odometer-visual");
+        const prefixEl = document.createElement("span");
+        prefixEl.textContent = prefix;
+        visual.appendChild(prefixEl);
+
+        const strips = [];
+        for (let c = 0; c < maxLen; c++) {
+          const col = document.createElement("span");
+          col.className = "odometer-col";
+          const strip = document.createElement("span");
+          strip.className = "odometer-strip";
+          for (let d = 0; d <= 9; d++) {
+            const cell = document.createElement("span");
+            cell.className = "odometer-digit";
+            cell.textContent = String(d);
+            strip.appendChild(cell);
+          }
+          col.appendChild(strip);
+          visual.appendChild(col);
+          strips.push({ col, strip });
+        }
+
+        function setValue(num, instant = false) {
+          const s = String(num).padStart(maxLen, " ");
+          hostEl.setAttribute("aria-label", prefix + String(num));
+          hostEl.dataset.currentValue = String(num);
+          strips.forEach(({ col, strip }, i) => {
+            const ch = s[i];
+            if (ch === " ") {
+              col.style.display = "none";
+              return;
+            }
+            col.style.display = "inline-block";
+            if (instant || reducedQuery()) {
+              const prev = strip.style.transition;
+              strip.style.transition = "none";
+              strip.style.transform = "translate3d(0, -" + parseInt(ch, 10) * 10 + "%, 0)";
+              void strip.offsetHeight;
+              strip.style.transition = prev;
+            } else {
+              strip.style.transitionDelay = i * staggerMs + "ms";
+              strip.style.transform = "translate3d(0, -" + parseInt(ch, 10) * 10 + "%, 0)";
+            }
+          });
+        }
+
+        setValue(initialNumber, true);
+        return { setValue };
+      }
+
+      function flipChildren(containerEl, mutateDom, { selector = ":scope > *", duration = 280 } = {}) {
+        if (!containerEl) {
+          mutateDom();
+          return;
+        }
+        if (reducedQuery() || !Element.prototype.animate) {
+          mutateDom();
+          return;
+        }
+        const firstRects = new Map();
+        containerEl.querySelectorAll(selector).forEach((el) => {
+          firstRects.set(el, el.getBoundingClientRect());
+        });
+        mutateDom();
+        containerEl.querySelectorAll(selector).forEach((el) => {
+          const first = firstRects.get(el);
+          const last = el.getBoundingClientRect();
+          if (!first) {
+            el.animate(
+              [
+                { opacity: 0, transform: "scale(0.88)" },
+                { opacity: 1, transform: "scale(1)" }
+              ],
+              { duration: Math.round(duration * 0.85), easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+            return;
+          }
+          const dx = first.left - last.left;
+          const dy = first.top - last.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            el.animate(
+              [
+                { transform: "translate3d(" + dx + "px, " + dy + "px, 0)" },
+                { transform: "translate3d(0, 0, 0)" }
+              ],
+              { duration, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+            );
+          }
+        });
+      }
+
+      return { createSpring, swapText, attachGlidingPill, createOdometer, flipChildren };
+    })();
+  </script>
+
+  <script>
+
+    const statusOut = document.getElementById('statusOut');
+    const headlineEl = document.getElementById('jfHeadline');
+    const inputEl = document.getElementById('jfInput');
+    const replyEl = document.getElementById('jfReply');
+    const PROMPTS = [
+      ['what are we exploring ', 'tonight?'],
+      ['catch up on ', 'Slack threads'],
+      ["plan tomorrow's ", "priorities"],
+      ['draft the weekly ', 'update']
+    ];
+    let pIdx = 0, submissions = 0;
+
+    setInterval(() => {
+      pIdx = (pIdx + 1) % PROMPTS.length;
+      headlineEl.style.opacity = '0';
+      headlineEl.style.transform = 'translateY(4px)';
+      setTimeout(() => {
+        headlineEl.innerHTML = `${PROMPTS[pIdx][0]}<span>${PROMPTS[pIdx][1]}</span>`;
+        headlineEl.style.opacity = '1';
+        headlineEl.style.transform = 'translateY(0)';
+        statusOut.textContent = `Prompt: ${PROMPTS[pIdx][0]}${PROMPTS[pIdx][1]} · Submissions: ${submissions}`;
+      }, 240);
+    }, 4200);
+
+    document.querySelectorAll('#jfCommands .jf-cmd').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        inputEl.value = btn.dataset.cmd + ' ';
+        inputEl.focus();
+      });
+    });
+
+    // Dispatch only the local demo event. Keep network and form navigation disabled.
+    const demo = document.getElementById('jfForm');
+    const action = demo.querySelector('.jf-send');
+    action.addEventListener('click', () => demo.dispatchEvent(new Event('submit', {cancelable:true})));
+    demo.querySelector('input').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); action.click(); }
+    });
+    document.getElementById('jfForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = inputEl.value.trim();
+      if (!val) return;
+      submissions += 1;
+      replyEl.textContent = `Queued: "${val}"`;
+      inputEl.value = '';
+      statusOut.textContent = `Prompt: ${PROMPTS[pIdx][0]}${PROMPTS[pIdx][1]} · Submissions: ${submissions}`;
+    });
+
+    document.getElementById('jfHistoryBtn').addEventListener('click', () => {
+      replyEl.textContent = `History synced · ${submissions} session message${submissions === 1 ? '' : 's'}`;
+    });
+
+    // Real-time ASCII bioluminescent jellyfish engine
+    const canvas = document.getElementById('jfCanvas');
+    const ctx = canvas.getContext('2d');
+    const GLYPHS = ' .,:;i1tfLCG08#@';
+    let vw = 0, vh = 0, dpr = 1, cw = 9, ch = 12, cols = 0, rows = 0;
+
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(vw / cw);
+      rows = Math.ceil(vh / ch);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const JELLIES = [
+      { bx: 0.23, by: 0.30, rx: 0.08, ry: 0.055, size: 14.5, speed: 0.9, phase: 0.0, col: [152, 150, 224], tilt: -0.26 },
+      { bx: 0.50, by: 0.21, rx: 0.06, ry: 0.045, size: 13.0, speed: 1.05, phase: 1.9, col: [108, 214, 198], tilt: 0.14 },
+      { bx: 0.79, by: 0.34, rx: 0.075, ry: 0.055, size: 15.8, speed: 0.78, phase: 3.4, col: [118, 178, 228], tilt: -0.18 },
+      { bx: 0.55, by: 0.78, rx: 0.065, ry: 0.04, size: 14.6, speed: 0.85, phase: 4.8, col: [98, 212, 196], tilt: 0.12 }
+    ];
+
+    let last = performance.now(), simT = 0;
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      simT += dt;
+
+      ctx.fillStyle = '#05080d';
+      ctx.fillRect(0, 0, vw, vh);
+      ctx.font = '500 10.5px "JetBrains Mono", monospace';
+      ctx.textBaseline = 'top';
+
+      // Subtle background dot grid
+      ctx.fillStyle = 'rgba(100, 125, 150, 0.06)';
+      for (let r = 0; r < rows; r += 2) {
+        for (let c = 0; c < cols; c += 2) {
+          ctx.fillRect(c * cw + 3, r * ch + 5, 1.2, 1.2);
+        }
+      }
+
+      for (const jf of JELLIES) {
+        const pulse = Math.sin(simT * jf.speed * 1.45 + jf.phase);
+        const cx = (jf.bx + Math.sin(simT * 0.22 + jf.phase) * jf.rx) * vw;
+        const cy = (jf.by + Math.cos(simT * 0.28 + jf.phase) * jf.ry) * vh;
+        const bellR = jf.size * cw * (0.94 + pulse * 0.08);
+        const bellH = bellR * (0.62 - pulse * 0.09);
+        const cosT = Math.cos(jf.tilt), sinT = Math.sin(jf.tilt);
+        const [cr, cg, cb] = jf.col;
+
+        // Draw bell hemisphere in ASCII characters
+        const cMin = Math.max(0, Math.floor((cx - bellR * 1.35) / cw));
+        const cMax = Math.min(cols - 1, Math.ceil((cx + bellR * 1.35) / cw));
+        const rMin = Math.max(0, Math.floor((cy - bellH * 1.4) / ch));
+        const rMax = Math.min(rows - 1, Math.ceil((cy + bellH * 0.7) / ch));
+
+        for (let r = rMin; r <= rMax; r++) {
+          for (let c = cMin; c <= cMax; c++) {
+            const dx = (c * cw - cx);
+            const dy = (r * ch - cy);
+            const lx = dx * cosT + dy * sinT;
+            const ly = -dx * sinT + dy * cosT;
+            const nx = lx / bellR;
+            const ny = ly / bellH;
+            if (ny > 0.28 || ny < -1.02) continue;
+            const rimY = 0.08 + Math.sin(nx * 10 + simT * 2 + jf.phase) * 0.06;
+            const rr = Math.hypot(nx, ny);
+            if (rr > 1.02 || ly > bellH * rimY) continue;
+            // Ribbed bioluminescent umbrella shading
+            const rib = Math.cos(nx * 16) * 0.22 + 0.78;
+            const edgeGlow = Math.pow(Math.max(0, rr), 1.6);
+            const lum = Math.min(1, (0.28 + edgeGlow * 0.78) * rib);
+            if (lum < 0.2) continue;
+            const gi = Math.min(GLYPHS.length - 1, Math.floor(lum * (GLYPHS.length - 1)));
+            ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(0.28 + lum * 0.68).toFixed(3)})`;
+            ctx.fillText(GLYPHS[gi], c * cw, r * ch);
+          }
+        }
+
+        // Draw trailing undulating ASCII tentacles
+        const tCount = 15;
+        for (let k = 0; k < tCount; k++) {
+          const frac = (k / (tCount - 1)) * 2 - 1;
+          const tLen = Math.round(jf.size * (1.45 + (1 - Math.abs(frac)) * 1.15));
+          for (let s = 1; s <= tLen; s++) {
+            const p = s / tLen;
+            const lx = frac * bellR * 0.78 + Math.sin(p * 6.5 - simT * 2.1 + k * 0.75 + jf.phase) * (10 + p * 32);
+            const ly = bellH * 0.12 + s * ch * 0.90;
+            const gx = Math.round((cx + lx * cosT - ly * sinT) / cw);
+            const gy = Math.round((cy + lx * sinT + ly * cosT) / ch);
+            if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) continue;
+            const alpha = Math.max(0, (1 - p) * 0.80);
+            const gch = p < 0.35 ? '|' : p < 0.65 ? ':' : ((s + k) % 2 === 0 ? '.' : '`');
+            ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha.toFixed(3)})`;
+            ctx.fillText(gch, gx * cw, gy * ch);
+          }
+        }
+      }
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    
+  </script>
+  <!-- OwnAI Part Inspector Bridge -->
+  <script>
+    (function () {
+      let activeTargetEl = null;
+      const PART_LABEL_MAP = {"prompt": "Command Input"};
+      function safeScrollIntoView(targetEl) {
+        if (!targetEl) return;
+        const rect = targetEl.getBoundingClientRect();
+        const winH = window.innerHeight;
+        if (rect.top < 20 || rect.bottom > winH - 20) {
+          const curY = window.pageYOffset || document.documentElement.scrollTop;
+          window.scrollTo({ top: Math.max(0, curY + rect.top - Math.max(20, (winH - rect.height) / 2)), left: 0, behavior: "smooth" });
+        } else if (window.scrollX !== 0 || document.documentElement.scrollLeft !== 0) {
+          window.scrollTo({ left: 0, behavior: "instant" });
+        }
+      }
+      function updateInspectorOverlay(targetEl, labelText) {
+        let overlay = document.getElementById("__partInspectorOverlay__");
+        if (!targetEl) { if (overlay) overlay.style.display = "none"; return; }
+        if (!overlay) {
+          overlay = document.createElement("div");
+          overlay.id = "__partInspectorOverlay__";
+          overlay.style.cssText = "position:fixed;pointer-events:none;z-index:999999;transition:top 0.18s cubic-bezier(0.16,1,0.3,1),left 0.18s cubic-bezier(0.16,1,0.3,1),width 0.18s cubic-bezier(0.16,1,0.3,1),height 0.18s cubic-bezier(0.16,1,0.3,1);box-sizing:border-box;display:none;";
+          overlay.innerHTML =
+            '<div style="width:100%;height:100%;border:2.5px solid #0A0A0A;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,0.85),0 0 20px rgba(0,0,0,0.22);box-sizing:border-box;position:relative;">' +
+              '<div id="__partInspectorBadge__" style="position:absolute;top:4px;left:6px;background:#0A0A0A;color:#ffffff;font-size:11px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;font-weight:600;padding:2.5px 9px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,0.18);white-space:nowrap;letter-spacing:0.02em;display:flex;align-items:center;gap:5px;">' +
+                '<span id="__partInspectorBadgeText__">PART</span>' +
+              '</div>' +
+            '</div>';
+          document.body.appendChild(overlay);
+        }
+        const rect = targetEl.getBoundingClientRect();
+        const pad = 3, top = Math.max(pad, rect.top), left = Math.max(pad, rect.left);
+        const right = Math.min(window.innerWidth - pad, rect.right), bottom = Math.min(window.innerHeight - pad, rect.bottom);
+        overlay.style.top = top + "px"; overlay.style.left = left + "px";
+        overlay.style.width = Math.max(0, right - left) + "px"; overlay.style.height = Math.max(0, bottom - top) + "px";
+        overlay.style.display = "block";
+        if (labelText) { const bt = document.getElementById("__partInspectorBadgeText__"); if (bt) bt.textContent = labelText; }
+        const badge = document.getElementById("__partInspectorBadge__");
+        if (badge) { if (rect.top > 32) { badge.style.top = "-26px"; badge.style.left = "2px"; } else { badge.style.top = "4px"; badge.style.left = "6px"; } }
+      }
+      function clearActiveHighlights() {
+        activeTargetEl = null; updateInspectorOverlay(null);
+        document.querySelectorAll(".part-highlight-active").forEach(el => el.classList.remove("part-highlight-active"));
+      }
+      window.addEventListener("message", function (event) {
+        if (!event.data) return;
+        const data = event.data;
+        if (data.type === "CLEAR_HIGHLIGHTS" || data.type === "CLEAR_HIGHLIGHT" || data.type === "CLEAR_PART_HIGHLIGHT") clearActiveHighlights();
+        else if (data.type === "HIGHLIGHT_PART") {
+          clearActiveHighlights();
+          const targetId = (data.targetId || "").replace(/^#/, "");
+          const partId = data.partId || "";
+          const label = data.label || PART_LABEL_MAP[targetId] || PART_LABEL_MAP[partId] || partId || "PART";
+          let targetEl = targetId ? (document.getElementById(targetId) || document.querySelector('[data-part-target="' + targetId + '"]')) : null;
+          if (!targetEl && partId) targetEl = document.querySelector('[data-part-target="' + partId + '"]') || document.getElementById(partId);
+          if (targetEl) { activeTargetEl = targetEl; targetEl.classList.add("part-highlight-active"); updateInspectorOverlay(targetEl, label); safeScrollIntoView(targetEl); }
+        }
+      });
+      window.addEventListener("resize", () => { if (activeTargetEl) updateInspectorOverlay(activeTargetEl); }, { passive: true });
+      window.addEventListener("scroll", () => {
+        if (window.scrollX !== 0 || document.documentElement.scrollLeft !== 0) window.scrollTo({ left: 0, top: window.scrollY });
+        if (activeTargetEl) updateInspectorOverlay(activeTargetEl);
+      }, { passive: false });
+    })();
+  </script>
+</body>
+</html>

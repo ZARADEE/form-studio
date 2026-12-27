@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
+*.webp binary
+*.zip binary
+src/assets/materials/*.html -text
+src/assets/materials/*.txt -text
+src/core/effects/source-adapter.bundle.js -text
