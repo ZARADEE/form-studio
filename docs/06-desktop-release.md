@@ -1,6 +1,6 @@
-# 0.4 客户端与素材库交付
+# 0.5 客户端与素材库
 
-0.4 组件工坊请见 [手动调整、组合与复用操作说明](08-component-workshop.md)。
+组件工坊请见 [手动调整、组合与复用操作说明](08-component-workshop.md)。
 
 ## 本轮可用功能
 
@@ -8,7 +8,7 @@ Windows 客户端使用 Electron，与网页端共用编辑器、数据模型和
 
 项目库增加复制和排序。素材库支持组件设计、整体布局和样式预设，可搜索、按类型筛选、从素材新建项目、跨项目插入、保存选中设计，以及导入导出个人素材 JSON。布局插入时重新生成全部节点 ID，并清理跨项目的页面引用。
 
-素材库包含 16 项素材，其中 9 项为原生设计，5 项为离线交互网页，2 项为样式预设。点击卡片封面试用交互，点击“使用素材新建项目”开始编辑。具体来源和编辑范围见 [素材来源记录](07-material-provenance.md)。
+素材库包含 180 项素材，其中 95 个组件、19 套布局（含 5 个离线交互网页）和 66 个样式预设。可按类别、名称或关键词检索，也可点击星标收藏。选中组件后，在右侧「外观 → 样式库」里试用 64 款新样式。使用含有输入控件的项目和素材时，请用 0.5 或更新版本打开。点击卡片封面试用交互，点击“使用素材新建项目”开始编辑。具体来源和编辑范围见 [素材来源记录](07-material-provenance.md)。
 
 ### 从 OwnAI 导入
 
@@ -21,9 +21,9 @@ Windows 客户端使用 Electron，与网页端共用编辑器、数据模型和
 
 ## 使用客户端
 
-`release/Form-Studio-Portable-0.4.0-x64.exe` 为 Windows x64 便携版，双击启动。
+`release/Form-Studio-Portable-0.5.0-x64.exe` 为 Windows x64 便携版，双击启动。
 
-`release/Form-Studio-Setup-0.4.0-x64.exe` 为安装版，可选择安装目录并创建桌面快捷方式。当前为本地未签名构建。
+`release/Form-Studio-Setup-0.5.0-x64.exe` 为安装版，可选择安装目录并创建桌面快捷方式。当前为本地未签名构建。
 
 项目数据写入 Electron 的 `app.getPath('userData')` 对应目录。网页和客户端各自保存工作空间，使用 `.form.zip` 项目包迁移。便携版指免安装运行，工作空间仍保存在当前 Windows 用户的数据目录。
 
@@ -37,6 +37,7 @@ npm run build
 npm test
 npm run desktop:build
 npm run verify:desktop
+npm run verify:catalog
 ```
 
 `npm run desktop:dev` 构建并启动开发客户端。`npm run desktop:dir` 生成未安装的应用目录。`npm run build:adapter` 在修改高级素材捕获适配器后重新生成其内嵌运行时。

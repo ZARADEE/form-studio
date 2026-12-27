@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-export const componentTypes = ['container', 'text', 'image', 'button', 'shader', 'source'] as const;
+export const componentTypes = ['container', 'text', 'image', 'button', 'input', 'shader', 'source'] as const;
+export const fieldTypes = ['text','search','email','number','date','textarea','select','checkbox','range','switch'] as const;
 export type ComponentType = (typeof componentTypes)[number];
 const finite = z.number().finite();
 const identifier = z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/, 'ID 只能包含字母、数字、下划线与连字符');

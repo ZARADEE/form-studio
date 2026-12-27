@@ -6,7 +6,10 @@
 .gallery-head,.gallery-tools,.gallery-footer {justify-content:space-between;flex-wrap:wrap}
 .gallery-head h1 {font-size:34px;letter-spacing:-1px;font-weight:550;margin:0 0 9px}
 .gallery-head p,.gallery-footer span {color:#aeb0a6;font-size:12px;margin:0;line-height:1.7}
-.gallery-tools {margin:32px 0 20px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.collection-filters {position:sticky;top:0;z-index:3;background:#191a18;padding:12px 0 1px;margin-top:20px}
+.gallery-tools {margin:0 0 20px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.gallery .material-showcase {scroll-margin-top:158px}
+@media(max-width:1100px),(max-height:700px){.collection-filters{position:static}}
 .gallery-tabs {flex-wrap:wrap;gap:4px}
 .gallery-tabs button {border:none;padding:9px 13px;background:none;border-radius:6px;color:#b6b9af}
 .gallery-tabs span {font-size:11px;font-variant-numeric:tabular-nums;opacity:.8}
@@ -35,11 +38,37 @@
 .gallery-actions {margin-top:18px}
 .gallery-actions>button:first-child {flex:1;justify-content:space-between;background:transparent;padding:10px 12px;font-size:12px;border:1px solid #42453c;border-radius:6px;color:#e4e7dc}
 .gallery-actions>button:first-child:hover {background:var(--accent);border-color:var(--accent);color:#151613}
-.type-sample {display:grid;align-content:center;justify-items:center;gap:8px}
-.type-sample strong {font-weight:500;font-size:54px;line-height:1}
-.gallery .modal:has(.live) {width:min(92vw,1040px);max-width:none;max-height:94vh}
+.type-sample {display:grid;align-content:center;justify-items:center;gap:8px;position:relative;inset:auto;width:min(79%,470px);height:min(72%,264px);min-height:0;padding:16px;overflow:hidden;transition-property:background-color,border-color,color,box-shadow,border-radius}
+.type-sample strong {font-weight:inherit;font-size:52px;line-height:1}
+.type-sample span {font-size:14px}
+.type-sample:has(b) {width:auto;max-width:90%;height:auto;padding:16px 34px}
+.type-sample b {font-size:16px}
+.modal:has(.studio-sample.live) {width:min(92vw,1040px);max-width:none;max-height:94vh}
 .studio-sample.live {height:min(62vh,690px);margin-top:15px;border-radius:7px}
 .gallery-footer {margin-top:17px}
+.gallery-footer span {margin-right:auto}
+.gallery .material-showcase {position:relative}
+.favorite-material {position:absolute;right:10px;top:10px;display:grid;place-items:center;width:30px;height:30px;border:1px solid #ffffff2e;background:#171916bb;color:#fff;border-radius:50%;opacity:0;transition:opacity .15s}
+.material-showcase:hover .favorite-material,.favorite-material:focus-visible,.favorite-material[aria-pressed=true] {opacity:1}
+.favorite-material[aria-pressed=true] {color:#e1f7a6}
+@media(hover:none){.favorite-material{opacity:1}}
+.collection-tools {display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:-5px 0 18px}
+.collection-tools button,.collection-tools select,.shelf-filter {background:transparent;color:#b9bdb0;font-size:12px;border:1px solid transparent;border-radius:6px;padding:7px 10px}
+.collection-tools select,.shelf-filter {background:#242622;color:#eee;border-color:#44463f;cursor:pointer}
+.collection-tools span {margin-left:auto;color:#adb3a6;font-size:12px}
+.collection-tools button:hover,.collection-tools button[aria-pressed=true] {color:#daebba;border-color:#647053;background:#333b2b}
+.shelf-filter {margin:0 12px 10px;width:calc(100% - 24px)}
+.editor-sidebar .saved-material-list {max-height:45vh;overflow:auto;scrollbar-width:thin}
+.shelf-entry {display:flex;align-items:stretch;background:#292c27;border:1px solid #3b3f37;border-radius:6px}
+.shelf-entry:hover {border-color:#96a977}
+.shelf-entry button {background:none;color:#d7ddcd;border:0;padding:8px;display:flex;align-items:center;gap:8px;min-width:0;text-align:left}
+.shelf-entry button:first-child {flex:1}
+.shelf-entry button:first-child div {min-width:0}
+.shelf-entry button[draggable=true] {cursor:grab}
+.shelf-entry button:last-child {color:#959b8e}
+.shelf-entry button:last-child:hover {color:white;background:#ffffff10}
+.shelf-entry strong {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.shelf-entry button span {display:grid;place-items:center;border-radius:4px;width:24px;height:26px;font-size:11px;flex-shrink:0;background:#ffffff0c}
 .import-errors {padding:10px 16px;margin-top:20px;color:#ffbca7;background:#452921;max-height:140px;overflow:auto}
 .import-errors button {float:right}
 .import-errors p {margin:5px 0;overflow-wrap:anywhere}

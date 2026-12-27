@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZARADEE/form-studio/releases/download/v0.4.0/Form-Studio-Portable-0.4.0-x64.exe"><strong>下载 Windows 便携版</strong></a>
-  · <a href="https://github.com/ZARADEE/form-studio/releases/download/v0.4.0/Form-Studio-Setup-0.4.0-x64.exe">下载安装版</a>
-  · <a href="https://github.com/ZARADEE/form-studio/releases/download/v0.4.0/Ridge.form.zip">体验双页示例</a>
-  · <a href="https://github.com/ZARADEE/form-studio/releases/tag/v0.4.0">版本说明</a>
+  <a href="https://github.com/ZARADEE/form-studio/releases/download/v0.5.0/Form-Studio-Portable-0.5.0-x64.exe"><strong>下载 Windows 便携版</strong></a>
+  · <a href="https://github.com/ZARADEE/form-studio/releases/download/v0.5.0/Form-Studio-Setup-0.5.0-x64.exe">下载安装版</a>
+  · <a href="https://github.com/ZARADEE/form-studio/releases/download/v0.5.0/Catalog.form.zip">体验六页示例</a>
+  · <a href="https://github.com/ZARADEE/form-studio/releases/tag/v0.5.0">版本说明</a>
 </p>
 
 ![形构项目编辑器。左侧是可嵌套的图层树，中间选中了山居图鉴的主标题卡片，右侧可调尺寸、布局和外观。](docs/previews/ridge.webp)
@@ -34,6 +34,31 @@
 
 > 项目与素材自动保存在当前浏览器或桌面客户端的本地数据库中。两端的工作空间相互独立。换电脑、清理浏览器数据或迁移工作空间之前，请导出 `.form.zip` 备份。个人素材可单独导出为 JSON。
 
+## 180 项内置素材
+
+![素材库的分类、搜索、点阵天气和商品卡片](docs/previews/catalog-collection.webp)
+
+| 类型 | 数量 | 可以用来做什么 |
+| --- | ---: | --- |
+| 组件 | 95 | 插入图表、导航、商品卡、待办清单、表单、通知或按钮，再逐层编辑 |
+| 布局 | 19 | 从首屏、运营看板、商店、杂志或帮助中心开始，预览不同断点 |
+| 样式 | 66 | 为选中的图层替换配色、渐变、图案、投影、字体或悬停效果 |
+
+试试搜索「表单 配送」，点开预览选择配送方式。再点击「编辑素材」，选中下拉框，在右侧逐行改选项。展开「外观 → 样式库」即可试用新增的 64 款样式。点击星标可以在本机收藏。
+
+[导入六页示例](https://github.com/ZARADEE/form-studio/releases/download/v0.5.0/Catalog.form.zip) · [查看六页 PNG](https://github.com/ZARADEE/form-studio/releases/download/v0.5.0/Catalog-pages.zip) · [下载导出的 React 工程](https://github.com/ZARADEE/form-studio/releases/download/v0.5.0/Catalog-react.zip) · [浏览素材索引](docs/09-catalog.md)
+
+<details>
+<summary>查看六页效果图、纹理预设与输入控件编辑</summary>
+
+![六页示例，包括旅行首屏、数据看板、日程、商店、杂志和帮助中心](docs/previews/catalog-pages.webp)
+
+![纹理样式](docs/previews/catalog-textures.webp)
+
+![在属性面板中修改控件和尝试渐变](docs/previews/catalog-editor.webp)
+
+</details>
+
 ## 组件工坊
 
 ![图文卡片设计。可以分别选中图片、标题、副标题和详情按钮，拖动蓝色手柄调整边界。](docs/previews/workshop.webp)
@@ -54,7 +79,7 @@
 
 ![素材库中的设计预览与编辑入口](docs/previews/materials.webp)
 
-内置 16 项素材，包含 9 项原生设计、5 项离线交互网页和 2 项样式预设。可批量导入独立 HTML、带有本地资源的 ZIP 以及形构素材 JSON。
+布局中还包含 5 个离线交互网页。可批量导入独立 HTML、带有本地资源的 ZIP 以及形构素材 JSON。
 
 ![在植物登录页中选中按钮，调整偏移、尺寸、文字和颜色](docs/previews/web-edit.webp)
 
@@ -105,9 +130,10 @@ npm run dev
 ```sh
 npx playwright install chromium
 npm run verify:m1
+npm run verify:catalog
 ```
 
-Windows 打包验收使用独立的测试配置，输出位于 `.local/desktop/`。先生成双页测试项目，再运行两组测试。
+素材库验收会生成并检查六页示例及其 PNG 和 React 导出，文件位于 `release/examples/`。Windows 打包验收使用独立的测试配置，输出位于 `.local/desktop/`。先生成双页测试项目，再运行两组测试。
 
 ```sh
 npx tsx scripts/example-design.ts
@@ -132,6 +158,6 @@ node scripts/verify-desktop.mjs --workshop --packaged
 
 ## 当前版本范围
 
-v0.4.0 支持多页面跳转、悬停、浮动动画和 Shader 时间定位。HTTP 数据绑定、真实表单提交及完整的多组件关键帧编排仍在规划中。登录、对话等内置网页提供本地交互演示。
+v0.5.0 支持多页面跳转、悬停、浮动动画和 Shader 时间定位。预览与导出的 React 工程均可操作输入控件。含新控件的项目和素材需使用 0.5 或更新版本打开。图表数值、计时器、交易和 AI 卡片使用示例内容。HTTP 数据绑定、真实表单提交及完整的多组件关键帧编排仍在规划中。登录、对话等内置网页提供本地交互演示。
 
 依赖声明见 [Three.js](src/assets/materials/THREE-LICENSE.txt) 和 [Tailwind CSS](src/assets/materials/TAILWIND-LICENSE.txt)。

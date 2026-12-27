@@ -4,7 +4,7 @@
   "author": "FORM Studio",
   "main": "desktop/main.cjs",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -13,6 +13,7 @@
     "test": "vitest run",
     "verify:m1": "node scripts/verify-m1.mjs",
     "verify:desktop": "node scripts/verify-desktop.mjs",
+    "verify:catalog": "tsx scripts/example-catalog.ts && node scripts/verify-catalog.mjs",
     "build:adapter": "node scripts/build-source-adapter.mjs",
     "desktop:dev": "npm run build && electron .",
     "desktop:build": "npm run build && electron-builder --win --x64",

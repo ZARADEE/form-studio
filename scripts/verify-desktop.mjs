@@ -27,7 +27,7 @@ async function launch() {
 try {
   let page = await launch();
   await expect(page.locator('.project-card')).toHaveCount(1);
-  expect(await page.evaluate(() => window.formDesktop.info())).toMatchObject({ version: '0.4.0', platform: 'win32' });
+  expect(await page.evaluate(() => window.formDesktop.info())).toMatchObject({ version: '0.5.0', platform: 'win32' });
   expect(await page.evaluate(() => [typeof window.require, typeof window.process])).toEqual(['undefined', 'undefined']);
   pass('桌面协议启动、原生桥接与渲染进程隔离');
   if (process.argv.includes('--workshop')) {
@@ -36,11 +36,19 @@ try {
     catch(error) { await screenshot('workshop-failure.png').catch(()=>{});throw error; }
   } else {
   await page.getByRole('button', { name: /^素材库/ }).click();
-  await expect(page.locator('.material-showcase')).toHaveCount(16);
-  await expect(page.locator('.gallery-image .design-page')).toHaveCount(14);
+  await expect(page.locator('.material-showcase')).toHaveCount(180);
+  await expect(page.locator('.gallery-image .design-page').first()).toBeVisible();
   await page.evaluate(()=>Promise.all(Array.from(document.images, i => i.decode())));
   await page.waitForTimeout(300);
   await screenshot('materials.png');
+  await page.getByLabel('细分分类').selectOption('基础控件');
+  await expect(page.locator('.material-showcase')).toHaveCount(10);
+  await page.getByRole('button',{name:'预览 开关'}).click();
+  await page.getByRole('dialog').getByRole('switch').click();
+  await expect(page.getByRole('dialog').getByRole('switch')).toBeChecked();
+  await page.getByRole('button',{name:'关闭弹窗'}).click();
+  await page.getByLabel('细分分类').selectOption('');
+  pass('180 项内置素材、基础控件分类与开关交互');
   await page.getByRole('button',{ name:'预览 Botanical · ASCII 植物登录页' }).click();
   // Playwright's iframe click offsets ignore the parent preview's CSS scale.
   async function clickSample(locator) {
@@ -145,7 +153,7 @@ try {
   await app.close(); page = await launch();
   await expect(page.locator('.project-card')).toHaveCount(3);
   await page.getByRole('button', { name: /^素材库/ }).click();
-  await expect(page.locator('.material-showcase')).toHaveCount(18);
+  await expect(page.locator('.material-showcase')).toHaveCount(182);
   pass('客户端重启后项目和个人素材恢复');
   const local = new JSZip();
   local.file('demo/index.html', '<!doctype html><html><head><title>Paper Studio</title><link rel="stylesheet" href="styles/layout.css"></head><body><h1>First title</h1><button>Try</button><img src="dot.svg"><script src="action.js"></script></body></html>');

@@ -14,6 +14,16 @@
 .form-button { white-space: pre-line; display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 100%; padding: 10px 20px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: filter .2s; }
 .form-button:hover { filter: brightness(.84); }
 .is-editing .form-button { pointer-events: none; }
+.design-page .form-control {display:block;width:100%;height:100%;border:0;background:transparent;padding:0;color:inherit;font:inherit;letter-spacing:inherit;resize:none;accent-color:inherit}
+.design-page .form-control::placeholder {color:inherit;opacity:.67}
+.design-page .form-control option {background:white;color:#202329}
+.design-page .form-check {display:flex;align-items:center;gap:9px;height:100%;cursor:pointer}
+.design-page .form-check input {width:17px;height:17px;flex-shrink:0;margin:0}
+.design-page .form-check input[role=switch] {appearance:none;cursor:pointer;width:38px;height:22px;border-radius:12px;background:#8a9698;position:relative}
+.design-page .form-check input[role=switch]:checked {background:#247950}
+.design-page .form-check input[role=switch]::before {content:'';position:absolute;width:16px;height:16px;border-radius:50%;top:3px;left:3px;background:white;transition:transform .18s}
+.design-page .form-check input[role=switch]:checked::before {transform:translateX(16px)}
+.design-page.is-editing :is(.form-control,.form-check) {pointer-events:none}
 .form-shader { position: relative; width: 100%; height: 100%; overflow: hidden; background: #172014; }
 .form-shader > div:first-child { width: 100% !important; height: 100% !important; }
 .form-shader canvas { display: block; }

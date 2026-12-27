@@ -1,4 +1,6 @@
 import { RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { finishes } from '../../core/registry/catalog/presets';
 import { useStudio } from '../../app/store';
 import type { DesignNode, NodeStyle } from '../../core/schema/project';
 import { effectiveStyle } from '../../core/renderer/ProjectRenderer';
@@ -52,6 +54,7 @@ export function PaintControls({style,change}:{style:NodeStyle;change:Change}) {
 }
 
 export function Appearance({node}:{node:DesignNode}) {
+  const [group,setGroup]=useState(finishes[0].category);
   const {hoverId,showHover,breakpoint,commit}=useStudio();
   const hovering=hoverId===node.id;
   const style=effectiveStyle(node,breakpoint);
@@ -69,6 +72,24 @@ export function Appearance({node}:{node:DesignNode}) {
     </div></div>
     {hovering && <><div className="hover-info">画布正在显示悬停效果<button onClick={()=>commit(p=>{delete p.nodes[node.id].hover;delete p.nodes[node.id].hoverDuration})}><RotateCcw size={12}/>重置</button></div>
       <Gauge label="过渡" max={1200} unit="ms" value={node.hoverDuration ?? 200} onChange={v=>commit(p=>{p.nodes[node.id].hoverDuration=v})}/></>}
+    <details className="quick-finishes">
+      <summary>样式库 · {finishes.length} 款</summary>
+      <select value={group} aria-label="样式分组" onChange={e=>setGroup(e.target.value)}>
+        {[...new Set(finishes.map(p=>p.category))].map(g=><option key={g}>{g}</option>)}
+      </select>
+      <div>{finishes.filter(p=>p.category===group).map(p=>
+        <button key={p.id} title={p.name} aria-label={'应用样式 '+p.name} onClick={()=>commit(project=>{
+          const target=project.nodes[node.id];
+          if(hovering)target.hover={...p.style};
+          else {
+            writeStyle(target,breakpoint,p.style);
+            if(breakpoint==='desktop' && p.hover){
+              target.hover={...p.hover};target.hoverDuration=p.hoverDuration;
+            }
+          }
+        })}><span style={p.style}>Aa</span><small>{p.name}</small></button>
+      )}</div>
+    </details>
     <PaintControls style={hovering?{...style,...node.hover}:style} change={change}/>
   </section>;
 }

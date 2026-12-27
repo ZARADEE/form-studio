@@ -1,6 +1,8 @@
 import { composeOwnai, ownaiMaterials } from './ownai';
 import poster from '../../assets/materials/pitwall.webp?inline';
 import { interactive, loadInteractive } from './interactive';
+import { catalog, createCatalogItem } from './catalog';
+import { finishes } from './catalog/presets';
 import { z } from 'zod';
 import { createNode } from './materials';
 import { newId, nodeSchema, type ProjectDocument, type DesignNode } from '../schema/project';
@@ -13,7 +15,7 @@ export const materialSchema = z.object({
   source: z.string().max(2000).optional(), builtin: z.boolean().default(false),
 });
 export type LibraryMaterial = z.infer<typeof materialSchema>;
-export type MaterialSummary = Pick<LibraryMaterial, 'id' | 'name' | 'kind' | 'description' | 'source'>;
+export type MaterialSummary = Pick<LibraryMaterial, 'id' | 'name' | 'kind' | 'description' | 'source'> & {category?:string;tags?:string};
 const source = 'https://ownai.icu/prompts/2132502622399676418';
 export const referenceMaterials: MaterialSummary[] = [
   { id: 'ownai-pitwall', name: 'Pitwall · 3D 赛车作品集', kind: 'layout', description: '原始源码适配 · 14 张弯曲卡片 · 实时交互 · 离线资源', source },
@@ -26,9 +28,14 @@ export const referenceMaterials: MaterialSummary[] = [
   { id: 'alpine-hero', name: 'Alpine · 雪山住宅首屏', kind: 'layout', description: '按参考重建的原生图层 · 实际站点图片 · 可编辑标题与导航', source: 'https://ownai.icu/prompts/2132501617830313985' },
 ];
 
+export const builtInMaterials:MaterialSummary[] = [...referenceMaterials, ...catalog, ...finishes];
+const byId=new Map(builtInMaterials.map(m=>[m.id,m]));
+
 export async function loadReference(id: string): Promise<LibraryMaterial> {
-  const summary = referenceMaterials.find(m => m.id === id); if (!summary) throw new Error('素材不存在');
-  const base = { ...summary, updatedAt: '2026-12-20T00:00:00.000Z', builtin: true };
+  const summary = byId.get(id); if (!summary) throw new Error('素材不存在');
+  const base = { ...summary, updatedAt: summary.category ? '2026-12-27T00:00:00.000Z' : '2026-12-20T00:00:00.000Z', builtin: true };
+  const item=createCatalogItem(base);
+  if(item)return item;
   if (ownaiMaterials.some(m => m.id === id)) return composeOwnai(base);
   if (summary.kind === 'preset') return { ...base, style: { background: id.endsWith('dark') ? '#0d0809' : '#f5f3f2', color: id.endsWith('dark') ? '#f5f3f2' : '#151112', border: '1px solid #77777744', borderRadius: 16 } };
   const nodes: Record<string, DesignNode> = {};

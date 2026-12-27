@@ -13,6 +13,7 @@ files:
   - docs/06-desktop-release.md
   - docs/07-material-provenance.md
   - docs/08-component-workshop.md
+  - docs/09-catalog.md
   - '!node_modules/**/*'
 win:
   icon: desktop/icon.ico

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import type { DesignNode, ProjectDocument } from '../schema/project';
+import { fieldTypes } from '../schema/project';
 
 const ShaderView = lazy(() => import('../effects/ShaderView').then(module => ({ default: module.ShaderView })));
 const SourceView = lazy(() => import('../effects/SourceView').then(module => ({ default: module.SourceView })));
@@ -52,6 +53,19 @@ export function ProjectRenderer(props: Props) {
   </div>;
 }
 
+function FieldControl({node, passive}: {node:DesignNode; passive:boolean}) {
+  const type = fieldTypes.find(t=>t===node.props.fieldType) ?? 'text';
+  const text = String(node.props.text ?? '');
+  const common = { 'aria-label': node.name, tabIndex: passive ? -1 : 0, className:'form-control', autoComplete:'off' };
+  if (type==='textarea') return <textarea {...common} placeholder={text}/>;
+  if (type==='select') return <select {...common} defaultValue="">
+    <option value="" disabled>{text || '请选择'}</option>
+    {String(node.props.options ?? '').split('\n').map(s=>s.trim()).filter(Boolean).map((s,i)=><option key={i}>{s}</option>)}
+  </select>;
+  if (type==='checkbox'||type==='switch') return <label className="form-check"><input {...common} type="checkbox" role={type==='switch'?'switch':undefined} defaultChecked={!!node.props.checked}/>{text}</label>;
+  return <input {...common} type={type} placeholder={text}/>;
+}
+
 function RenderNode(props: Props & { id: string; root?: boolean; parent?: DesignNode; breakpoint: string }) {
   const { project, id, root, parent, breakpoint, time, editing, selectedId, onSelect, onNavigate } = props;
   const node = project.nodes[id];
@@ -76,6 +90,7 @@ function RenderNode(props: Props & { id: string; root?: boolean; parent?: Design
   if (node.component.type === 'container') content = node.children.map(child => <RenderNode {...props} key={child} id={child} root={false} parent={node} />);
   else {
     if (node.component.type === 'text') content = <div className="form-text">{String(node.props.text ?? '')}</div>;
+    if (node.component.type === 'input') content = <FieldControl node={node} key={String(node.props.fieldType)+String(node.props.checked)} passive={!!(editing || props.staticPreview)}/>;
     if (node.component.type === 'image') content = <img className="form-image" src={String(node.props.src ?? '')} alt={String(node.props.alt ?? '')} draggable={false} style={{ objectFit: (style.objectFit as CSSProperties['objectFit']) ?? 'cover' }} />;
     if (node.component.type === 'button') content = <button className="form-button" type="button" tabIndex={editing ? -1 : 0} onClick={event => {
       if (editing) return;

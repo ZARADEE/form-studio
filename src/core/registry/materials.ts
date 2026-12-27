@@ -5,6 +5,7 @@ export const materials: { type: ComponentType; name: string; en: string; descrip
   { type: 'text', name: '文字', en: 'TEXT', description: '标题、段落与标签' },
   { type: 'image', name: '图片', en: 'IMAGE', description: '本地图片与图形' },
   { type: 'button', name: '按钮', en: 'BUTTON', description: '链接与页面跳转' },
+  { type: 'input', name: '输入控件', en: 'INPUT', description: '表单、下拉与滑块' },
   { type: 'shader', name: '流体光场', en: 'SHADER', description: '可定格的 WebGL 效果' },
   { type: 'source', name: '高级网页', en: 'SOURCE', description: '隔离运行的离线网页素材' },
 ];
@@ -21,6 +22,10 @@ export function createNode(type: ComponentType, x = 24, y = 24): DesignNode {
   if (type === 'text') { node.props.text = '从一个想法开始。'; node.style = { width: 280, fontSize: 28, color: '#242621', lineHeight: 1.35, fontWeight: 500 }; }
   if (type === 'image') { node.props = { src: posterImage, alt: '几何建筑插画' }; node.style = { width: 300, height: 240, objectFit: 'cover' }; }
   if (type === 'button') { node.props = { text: '开始探索 ↗', pageId: '' }; node.style = { width: 156, height: 48, background: '#242621', color: '#f4f4eb', fontSize: 14, borderRadius: 0 }; }
+  if (type === 'input') {
+    node.props = { fieldType: 'text', text: '请输入内容', options: '选项一\n选项二\n选项三' };
+    node.style = { width: 300, height: 48, padding: '0 12px', color: '#232722', background: '#fff', border: '1px solid #c1c7be', borderRadius: 10, fontSize: 14 };
+  }
   if (type === 'shader') { node.props = { color: '#c9d7a1', speed: 1, intensity: 1 }; node.style = { width: 300, height: 240, background: '#20251d', overflow: 'hidden' }; }
   if (type === 'source') { node.props = { html: '<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#161616;color:#eee;display:grid;place-content:center;height:100vh;font-family:sans-serif">从素材库插入高级网页</body></html>', variables: '{}' }; node.style = { width: 960, height: 640, overflow: 'hidden' }; }
   return node;

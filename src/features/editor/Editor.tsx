@@ -12,9 +12,9 @@ import { capturePage, downloadBlob, safeFilename } from '../../core/capture/capt
 import { exportDesignProject, exportReactProject } from '../../core/generators/exportProject';
 import { CanvasFrame } from './CanvasFrame';
 import { Inspector } from './Inspector';
-import { referenceMaterials } from '../../core/registry/library';
+import { MaterialShelf } from './MaterialShelf';
 
-const componentIcons = { container: Frame, text: Type, image: Image, button: Square, shader: Sparkles, source: Braces };
+const componentIcons = { container: Frame, text: Type, image: Image, button: Square, input: Braces, shader: Sparkles, source: Braces };
 
 function Layer({ id, depth = 0 }: { id: string; depth?: number }) {
   const { project, selectedId,extraIds,toggleLayer,select, updateNode, moveNode } = useStudio();
@@ -51,8 +51,7 @@ function Layer({ id, depth = 0 }: { id: string; depth?: number }) {
 }
 
 function Sidebar() {
-  const { project, workshop, pageId, setPage, addPage, addNode, addMaterial, library, commit } = useStudio();
-  const [materialError, setMaterialError] = useState('');
+  const { project, workshop, pageId, setPage, addPage, addNode, commit } = useStudio();
   const [tab, setTab] = useState<'materials' | 'layers' | 'pages'>(workshop ? 'layers' : 'materials');
   const [query, setQuery] = useState('');
   const page = project!.pages.find(p => p.id === pageId) ?? project!.pages[0];
@@ -66,7 +65,7 @@ function Sidebar() {
     {tab === 'materials' ? <><div className="sidebar-search"><Search size={13} /><input aria-label="搜索素材" placeholder="搜索组件…" value={query} onChange={e => setQuery(e.target.value)} /></div><div className="sidebar-section-title">基础组件<span>{(materials.length - 1).toString().padStart(2, '0')}</span></div><div className="editor-materials">{materials.filter(m => m.type !== 'source' && (m.name.includes(query) || m.en.toLowerCase().includes(query.toLowerCase()))).map(material => {
       const Icon = componentIcons[material.type];
       return <button key={material.type} className="editor-material" draggable onDragStart={e => { e.dataTransfer.setData('application/x-form-component', material.type); e.dataTransfer.effectAllowed = 'copy'; }} onClick={() => addNode(material.type)}><div className={`material-glyph glyph-${material.type}`}><Icon size={24} strokeWidth={1} /></div><div><strong>{material.name}</strong><small>{material.description}</small></div><GripVertical size={13} /></button>;
-    })}</div><div className="sidebar-section-title">我的素材与参考<span>{referenceMaterials.length + library.length}</span></div><div className="saved-material-list">{[...library, ...referenceMaterials].filter(m => m.name.toLowerCase().includes(query.toLowerCase())).map(m => <button key={m.id} draggable={m.kind !== 'preset'} onDragStart={e => e.dataTransfer.setData('application/x-form-material', m.id)} onClick={() => { setMaterialError(''); void addMaterial(m.id).catch(e => setMaterialError(String(e))); }}><span>{m.kind === 'preset' ? '◐' : m.kind === 'layout' ? '▦' : '▣'}</span><div><strong>{m.name}</strong><small>{m.kind === 'preset' ? '应用到选中组件' : m.description}</small></div><Plus size={12} /></button>)}</div>{materialError && <p className="error-panel">{materialError}</p>}<div className="sidebar-tip"><MousePointer2 size={16} /><p>拖动素材到画布<br /><span>也可以点击插入，再调整位置。</span></p></div><div className="sidebar-section-title layers-heading">页面结构<Layers size={12} /></div><div className="compact-layers"><Layer id={workshop ? project!.nodes[page.rootNodeId].children[0] : page.rootNodeId} /></div></> : tab === 'layers' ? <div className="full-layers"><div className="sidebar-section-title">图层结构<span>拖入容器嵌套</span></div><Layer id={workshop ? project!.nodes[page.rootNodeId].children[0] : page.rootNodeId} /></div> : <div className="pages-panel">{project!.pages.map((p, index) => <button className={p.id === page.id ? 'page-item active' : 'page-item'} key={p.id} onClick={() => setPage(p.id)}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{p.name}</strong><small>{p.route}</small></div><ArrowUpRight size={14} /></button>)}<div className="page-name-field"><label>页面名称<input aria-label="页面名称" value={page.name} onChange={e => commit(p => { p.pages.find(item => item.id === page.id)!.name = e.target.value; })} /></label><small>路由 {page.route}</small></div><button className="secondary-button full-width" onClick={addPage}><Plus size={13} />新增页面</button></div>}
+    })}</div><MaterialShelf query={query}/><div className="sidebar-tip"><MousePointer2 size={16} /><p>拖动素材到画布<br /><span>也可以点击插入，再调整位置。</span></p></div><div className="sidebar-section-title layers-heading">页面结构<Layers size={12} /></div><div className="compact-layers"><Layer id={workshop ? project!.nodes[page.rootNodeId].children[0] : page.rootNodeId} /></div></> : tab === 'layers' ? <div className="full-layers"><div className="sidebar-section-title">图层结构<span>拖入容器嵌套</span></div><Layer id={workshop ? project!.nodes[page.rootNodeId].children[0] : page.rootNodeId} /></div> : <div className="pages-panel">{project!.pages.map((p, index) => <button className={p.id === page.id ? 'page-item active' : 'page-item'} key={p.id} onClick={() => setPage(p.id)}><span>{String(index + 1).padStart(2, '0')}</span><div><strong>{p.name}</strong><small>{p.route}</small></div><ArrowUpRight size={14} /></button>)}<div className="page-name-field"><label>页面名称<input aria-label="页面名称" value={page.name} onChange={e => commit(p => { p.pages.find(item => item.id === page.id)!.name = e.target.value; })} /></label><small>路由 {page.route}</small></div><button className="secondary-button full-width" onClick={addPage}><Plus size={13} />新增页面</button></div>}
     <div className="sidebar-bottom"><span className="status-dot" />设计由你掌控<span>FORM / 01</span></div>
   </aside>;
 }

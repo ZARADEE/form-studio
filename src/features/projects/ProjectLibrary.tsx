@@ -4,7 +4,7 @@ import { useRef, useState, useEffect } from 'react';
 import { useStudio } from '../../app/store';
 import { Brand, IconButton, Modal, type Notify } from '../../components/ui';
 import { ProjectRenderer } from '../../core/renderer/ProjectRenderer';
-import { referenceMaterials } from '../../core/registry/library';
+import { builtInMaterials } from '../../core/registry/library';
 import { MaterialLibrary } from './MaterialLibrary';
 import { downloadBlob, safeFilename } from '../../core/capture/capture';
 import { exportDesignProject, readDesignProject } from '../../core/generators/exportProject';
@@ -27,7 +27,7 @@ function Thumbnail({ project }: { project: ProjectDocument }) {
 
 export function ProjectLibrary({ notify }: { notify: Notify }) {
   const { projects, ready, error, open, createProject, removeProject, importProject, duplicateProject, library } = useStudio();
-  const materials = [...referenceMaterials, ...library];
+  const materials = [...builtInMaterials, ...library];
   const [designing,setDesigning] = useState(false);
   const [view, setView] = useState<'projects' | 'materials'>(()=>useStudio.getState().returnToMaterials?'materials':'projects');
   const [search, setSearch] = useState('');
@@ -51,7 +51,7 @@ export function ProjectLibrary({ notify }: { notify: Notify }) {
       </nav>
       {designing && <WorkshopPicker close={()=>setDesigning(false)} notify={notify}/>} 
       <div className="sidebar-note"><span className="note-cross">+</span><p>让想法有形。<br />让设计发生。</p><small>A SPACE FOR YOUR IDEAS.</small></div>
-      <div className="local-indicator"><span /><div>本地工作空间<small>{window.formDesktop ? '数据保存在本机客户端' : '数据保存在当前浏览器'}</small></div><span className="version">v0.4</span></div>
+      <div className="local-indicator"><span /><div>本地工作空间<small>{window.formDesktop ? '数据保存在本机客户端' : '数据保存在当前浏览器'}</small></div><span className="version">v0.5</span></div>
     </aside>
     <main className="library-main">
       <header className="library-topbar"><span>工作空间 <span className="muted">/</span> {view === 'projects' ? '项目库' : '素材库'}</span><div className="topbar-right"><span className="status-dot" />LOCAL FIRST<span className="user-avatar">我</span></div></header>

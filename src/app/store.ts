@@ -161,6 +161,15 @@ export const useStudio = create<State>((set, get) => ({
       if (material.kind === 'layout' && p.pages.some(page => page.rootNodeId === target)) {
         const pageRoot = p.nodes[target], added = p.nodes[inserted];
         pageRoot.style.height = Math.max(Number(pageRoot.style.height) || 0, (Number(added.style.height) || 0) + added.placement.y);
+        for (const [bp,override] of Object.entries(added.responsive)) {
+          if (!Number(override.height)) continue;
+          if (Number(added.style.width)>=1080 && !override.width) {
+            override.width='100%';
+            override.left=0;
+          }
+          const pageStyle=pageRoot.responsive[bp]??={};
+          pageStyle.height=Math.max(Number(pageStyle.height ?? pageRoot.style.height),Number(override.height)+added.placement.y);
+        }
       }
     });
     set({selectedId:inserted});
