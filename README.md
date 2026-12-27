@@ -21,7 +21,13 @@
 
 ## 第一次使用
 
-1. **打开工作台**。Windows x64 可直接运行便携版，也可以安装到指定目录。两个版本均未签名。使用其他系统时可[从源码启动网页端](#本地开发)。
+| 启动方式 | 操作 |
+| --- | --- |
+| Windows 一键启动源码 | 安装 [Node.js](https://nodejs.org/) 22.12 或更高版本（含 npm），[下载源码 ZIP](https://github.com/ZARADEE/form-studio/archive/refs/heads/main.zip) 并解压，双击根目录的 [一键启动.cmd](一键启动.cmd)。首次运行需联网安装依赖并下载 Electron，以后会复用依赖，按当前源码重新构建。 |
+| Windows x64 成品 | 直接运行便携版或安装到指定目录，无需 Node.js。两个版本均未签名。 |
+| 浏览器 | 在 Windows 项目目录运行 `.\一键启动.cmd web`，其他系统可[从源码启动网页端](#本地开发)。 |
+
+1. **打开工作台**。按上表选择一种方式，启动后进入「项目库」。
 2. **导入示例**。下载 [Ridge.form.zip](https://github.com/ZARADEE/form-studio/releases/download/v0.4.0/Ridge.form.zip)，在「项目库 → 导入项目」中直接选择 ZIP，无需解压。以后双击项目卡片即可继续。
 3. **动手改一处**。双击标题改字，选中右侧卡片的空白处拖动蓝色手柄。选中「查看建筑」按钮，在「外观 → 悬停」里换一个颜色，点击「预览」试试效果和页面跳转。
 4. **保存与导出**。选中主标题卡片，点「存为组件」，就能在其他项目中复用。点击右上角「导出」生成效果图、可编辑项目包或 React 工程。
@@ -70,7 +76,9 @@
 
 ## 本地开发
 
-使用 Node.js 20.19+ 或 22.12+ 和 npm。已在 Windows 上用 Node.js 22.16.0 验证。
+桌面端和一键启动脚本使用 Node.js 22.12+ 和 npm。仅手动启动网页端时也可使用 Node.js 20.19+ 的 20.x 版本。已在 Windows 上用 Node.js 22.16.0 验证。
+
+在 Windows 的项目根目录运行 `.\一键启动.cmd web` 会自动打开浏览器。使用期间保持终端开启，按 Ctrl+C 停止服务。
 
 ```sh
 git clone https://github.com/ZARADEE/form-studio.git
